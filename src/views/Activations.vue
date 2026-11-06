@@ -82,7 +82,9 @@
                 </td>
                 <td style="min-width: 200px;">
 
-                  <span v-if="activation.pay_method == 'cash' && activation.amounts && activation.amounts[2]">Efectivo</span>
+                  <span v-if="activation.amounts && (activation.amounts[0] || activation.amounts[1])">Saldo<span v-if="activation.pay_method"> + </span><br v-if="activation.pay_method"></span>
+                  <span v-if="!activation.pay_method && !(activation.amounts && (activation.amounts[0] || activation.amounts[1]))">Saldo</span>
+                  <span v-if="activation.pay_method == 'cash'">Efectivo</span>
                   <div v-if="activation.pay_method == 'bank'">
                     <span>Banco</span> <br>
                     <small>Nombre: {{ activation.bank }}</small> <br>
@@ -292,26 +294,13 @@ export default {
       //     activation.visible = false
       //   }
       // }
-      if(!this.search) return
+      // sin búsqueda se muestran todas; con búsqueda deben coincidir todas las palabras
+      const words = String(this.search || '').toLowerCase().match(/\S+/g) || []
 
-      const words = this.search.match(/\b(\w+)\b/g)
-      console.log({ words })
-
-      for(let word of words) {
-        for(let activation of this.activations) {
-          if(
-            activation.name.toLowerCase().includes(word.toLowerCase()) ||
-            activation.lastName.toLowerCase().includes(word.toLowerCase())
-            // user.country.toLowerCase().includes(word.toLowerCase()) ||
-            // activation.dni.toLowerCase().includes(word.toLowerCase())
-            ) {
-
-            activation.visible = true
-          }
-          else {
-            activation.visible = false
-          }
-        }
+      for(let activation of this.activations) {
+        const text = [activation.name, activation.lastName, activation.dni]
+          .map(v => String(v || '')).join(' ').toLowerCase()
+        activation.visible = words.every(w => text.includes(w))
       }
     },
 
