@@ -41,7 +41,7 @@
                 </td>
                 <td>
                   <div v-if="!collect.cash">
-                    En efectivo
+                    Retiro en efectivo
                   </div>
                   <div v-else>
                     <small>Banco:</small> {{ collect.bank }} <br>
@@ -102,7 +102,8 @@ export default {
   filters: {
     status(value) {
       if(value == 'approved') return 'Aprobada'
-      if(value == 'pending')  return 'Pendiente'
+      if(value == 'pending')  return 'Pendiente de aprobar'
+      return value
     },
     date(val) {
       return new Date(val).toLocaleDateString()
@@ -124,6 +125,16 @@ export default {
 
       this.loading = true
 
+      let officesList = this.accounts || []
+      try {
+        const data2 = await api.offices.GET()
+        if (data2 && data2.data && data2.data.offices) {
+          officesList = data2.data.offices
+        }
+      } catch (e) {
+        console.error(e)
+      }
+
       // GET data
       const { data } = await api.Collects.GET({ filter, account: this.account.id }); console.log({ data })
 
@@ -139,8 +150,14 @@ export default {
 
 
       this.collects.forEach((collect) => {
-        const office = this.accounts.find(x => x.id == collect.office)
-        collect.office = office.name
+        const office = officesList.find(x => x.id == collect.office)
+        if (office) {
+          collect.office = office.name
+        } else if (collect.office == 'central') {
+          collect.office = 'Central'
+        } else if (collect.office == 'secondary') {
+          collect.office = 'Ledezma'
+        }
       })
 
       if(filter == 'all')     this.title = 'Todos las Retiros'
