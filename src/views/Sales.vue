@@ -19,7 +19,6 @@
               <th>Vendedor</th>
               <th>Producto</th>
               <th>Precio</th>
-              <th>Puntos</th>
               <th>Comprador</th>
               <th>Voucher</th>
               <th>Estado</th>
@@ -54,7 +53,6 @@
                   <small>{{ sale.pay_method == 'cash' ? 'Efectivo' : 'Transferencia' }}</small>
                 </div>
               </td>
-              <td>{{ sale.points }} pts</td>
               <td>
                  <div v-if="sale.buyer">
                     <p><strong>{{ sale.buyer.name }}</strong></p>
@@ -100,7 +98,7 @@
               </td>
             </tr>
             <tr v-if="sales.length === 0">
-              <td colspan="9" class="has-text-centered">No hay ventas registradas.</td>
+              <td colspan="8" class="has-text-centered">No hay ventas registradas.</td>
             </tr>
           </tbody>
         </table>
