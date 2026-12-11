@@ -43,7 +43,17 @@
                 <p><strong>{{ sale.sourceType }}</strong></p>
                 <small>{{ sale.name }}</small>
               </td>
-              <td>S/ {{ sale.price }}</td>
+              <td>
+                S/ {{ sale.price }}
+                <div v-if="sale.paid_balance > 0">
+                  <small>Con saldo: <strong>S/ {{ sale.paid_balance.toFixed(2) }}</strong></small><br>
+                  <small v-if="sale.paid_other > 0">{{ sale.pay_method == 'cash' ? 'Efectivo' : 'Transferencia' }}: <strong>S/ {{ sale.paid_other.toFixed(2) }}</strong></small>
+                  <small v-else>Pagado totalmente con saldo</small>
+                </div>
+                <div v-else>
+                  <small>{{ sale.pay_method == 'cash' ? 'Efectivo' : 'Transferencia' }}</small>
+                </div>
+              </td>
               <td>{{ sale.points }} pts</td>
               <td>
                  <div v-if="sale.buyer">
